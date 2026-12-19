@@ -57,6 +57,14 @@ npm run mobile
 
 Open the Expo project on a device or emulator. Set `EXPO_PUBLIC_API_URL` to the API address reachable from that device. Android emulators can use `http://10.0.2.2:8000/api`. Physical devices need the computer's LAN address and an allowed Django host. Guest mode works without an API.
 
+## Run both services in GitHub Codespaces
+
+Open the repository on GitHub, select **Code → Codespaces → Create codespace on main**. The development container installs dependencies, migrates the database, and starts Django and the web app. Open the forwarded **Interview Studio** port 5173. The web server proxies `/api` to Django on the private loopback interface, so account features work through the same forwarded URL.
+
+Codespaces runs while the environment is active and may use your GitHub allowance or incur charges. Keep the forwarded port private for personal practice. This development setup is intended for private use. The public GitHub Pages site below remains available independently and uses guest storage.
+
+If a service fails to start, inspect `/tmp/interview-studio-django.log` and `/tmp/interview-studio-web.log` in the Codespaces terminal. The mobile app source is also available in Codespaces and can be started with `npm run mobile`.
+
 ## GitHub Pages
 
 The checked-in root `index.html` and `assets` contain a static guest-capable build. To refresh them after web changes:
