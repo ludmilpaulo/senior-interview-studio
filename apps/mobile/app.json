@@ -5,12 +5,16 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "plugins": ["expo-secure-store"],
+    "plugins": [
+      "expo-secure-store"
+    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.ludmilpaulo.seniorinterviewstudio",
       "buildNumber": "1",
-      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.ludmilpaulo.seniorinterviewstudio",
@@ -19,6 +23,12 @@
         "foregroundImage": "./assets/adaptive.png",
         "backgroundColor": "#14233a"
       }
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "24e4940c-e107-4dca-8ea8-2ec8f363ed76"
+      }
+    },
+    "owner": "ludmil"
   }
 }
