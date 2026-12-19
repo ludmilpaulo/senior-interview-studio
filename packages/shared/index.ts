@@ -1,12 +1,8 @@
-import catalog from './catalog.json';
-
-export const technologies = catalog.technologies;
-export const stages = catalog.stages;
-export const difficulties = catalog.difficulties;
-export const questions = catalog.questions;
-export const challenges = catalog.challenges;
-export type Question = typeof questions[number];
-export type Challenge = typeof challenges[number];
+// Import types only. The catalog itself is delivered by the authenticated Django API.
+type CatalogFile = typeof import('../../backend/practice/catalog.json');
+export type Question = CatalogFile['questions'][number];
+export type Challenge = CatalogFile['challenges'][number];
+export type Catalog = CatalogFile & { focus_presets: Record<string, Record<string, number>> };
 export type Plan = {
   role: string; focus: string; notes: string;
   priorities: Record<string, number>; confidence: Record<string, number>;
@@ -23,25 +19,24 @@ export type Attempt = AttemptInput & { id: number; created_at: string };
 export type StudioState = { plan: Plan; sessions: Session[]; attempts: Attempt[] };
 export type Auth = { token: string; username: string };
 
-export function focusPriorities(focus: string): Record<string, number> {
-  const presets: Record<string, number[]> = {
-    'Full-stack': [5, 5, 5, 3, 3, 4],
-    Frontend: [5, 5, 2, 2, 5, 2],
-    Backend: [2, 5, 5, 1, 1, 5],
-    Mobile: [4, 5, 2, 5, 2, 2],
-    'Data systems': [2, 4, 4, 1, 1, 5],
-  };
-  return Object.fromEntries(technologies.map((t, i) => [t, (presets[focus] || presets['Full-stack'])[i]]));
+export let technologies: string[] = [];
+export let stages: string[] = [];
+export let difficulties: string[] = [];
+export let questions: Question[] = [];
+export let challenges: Challenge[] = [];
+export let focuses: string[] = [];
+let presets: Catalog['focus_presets'] = {};
+export function setCatalog(catalog: Catalog) {
+  technologies = catalog.technologies;
+  stages = catalog.stages;
+  difficulties = catalog.difficulties;
+  questions = catalog.questions;
+  challenges = catalog.challenges;
+  presets = catalog.focus_presets;
+  focuses = Object.keys(presets);
 }
-export function initialState(): StudioState {
-  return {
-    plan: {
-      role: 'Senior Full-Stack Engineer', focus: 'Full-stack', notes: '',
-      priorities: focusPriorities('Full-stack'),
-      confidence: Object.fromEntries(technologies.map(t => [t, 0])),
-    },
-    sessions: [], attempts: [],
-  };
+export function focusPriorities(focus: string): Record<string, number> {
+  return { ...(presets[focus] || presets['Full-stack'] || {}) };
 }
 export function readiness(state: StudioState, tech: string): number {
   const scores = state.sessions.filter(s => s.tech === tech).map(s => s.confidence * 20);
@@ -54,15 +49,29 @@ export function recommended(state: StudioState): Question {
     return score(a) - score(b);
   })[0];
 }
+export class ApiError extends Error {
+  constructor(message: string, public status: number) { super(message); }
+}
 export async function api<T>(base: string, path: string, method = 'GET', data?: unknown, token?: string): Promise<T> {
-  if (!base) throw new Error('Configure the Django API URL to use an account.');
-  const response = await fetch(base.replace(/\/$/, '') + '/' + path.replace(/^\//, ''), {
-    method,
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
-    ...(data === undefined ? {} : { body: JSON.stringify(data) }),
-  });
-  let result: any;
-  try { result = await response.json(); } catch { throw new Error('The API returned an unexpected response.'); }
-  if (!response.ok) throw new Error(result.error || 'Request failed.');
+  if (!base) throw new Error('Configure the Django API URL to continue.');
+  let response: Response;
+  try {
+    response = await fetch(base.replace(/\/$/, '') + '/' + path.replace(/^\//, ''), {
+      method,
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+      ...(data === undefined ? {} : { body: JSON.stringify(data) }),
+    });
+  } catch { throw new Error('Cannot reach Django. Check the API URL and connection.'); }
+  let result: { error?: string };
+  try { result = await response.json(); } catch { throw new ApiError('The API returned an unexpected response.', response.status); }
+  if (!response.ok) throw new ApiError(result.error || 'Request failed.', response.status);
   return result as T;
+}
+export async function loadWorkspace(base: string, token: string): Promise<StudioState> {
+  const [catalog, state] = await Promise.all([
+    api<Catalog>(base, 'catalog/', 'GET', undefined, token),
+    api<StudioState>(base, 'state/', 'GET', undefined, token),
+  ]);
+  setCatalog(catalog);
+  return state;
 }

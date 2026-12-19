@@ -60,3 +60,14 @@ class ApiTests(TestCase):
         user.set_password("Another-strong-password-19!")
         user.save()
         self.assertEqual(self.client.get("/api/state/", HTTP_AUTHORIZATION="Bearer " + token).status_code, 401)
+
+    def test_catalog_requires_auth_and_returns_server_content(self):
+        token = self.register("catalog-user")
+        self.assertEqual(self.client.get("/api/catalog/").status_code, 401)
+        result = self.client.get("/api/catalog/", HTTP_AUTHORIZATION="Bearer " + token)
+        self.assertEqual(result.status_code, 200)
+        data = result.json()
+        self.assertIn("React", data["technologies"])
+        self.assertTrue(data["questions"])
+        self.assertTrue(data["challenges"])
+        self.assertEqual(data["focus_presets"]["Backend"]["Django"], 5)

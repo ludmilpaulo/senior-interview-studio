@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  technologies, stages, difficulties, questions, challenges, initialState, readiness, recommended, focusPriorities,
+  technologies, stages, difficulties, questions, challenges, focuses, readiness, recommended, focusPriorities, loadWorkspace, ApiError,
   type StudioState, type Plan, type Auth, type Question, type SessionInput, type AttemptInput,
 } from '../../../packages/shared';
-import { apiBase, readGuest, writeGuest, readAuth, writeAuth, remote } from './storage';
+import { apiBase, configuredEndpoint, saveEndpoint, readAuth, writeAuth, remote } from './storage';
 import { Icon } from './icons';
 import './styles.css';
 
@@ -27,51 +27,97 @@ function Heading({ tag, title, description, action }: { tag: string; title: stri
   return <div className="page-heading"><div><div className="eyebrow">{tag}</div><h1>{title}</h1><p className="muted">{description}</p></div>{action}</div>;
 }
 function App() {
-  const [view, setView] = useState<View>('overview');
   const [auth, setAuth] = useState<Auth | null>(readAuth);
-  const [state, setState] = useState<StudioState>(readGuest);
+  const [initial, setInitial] = useState<StudioState | null>(null);
+  const [loading, setLoading] = useState(!!auth);
+  const [error, setError] = useState('');
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    if (!auth) { setLoading(false); return; }
+    let live = true;
+    setLoading(true); setError('');
+    loadWorkspace(apiBase, auth.token).then(s => { if (live) setInitial(s); }).catch(e => {
+      if (!live) return;
+      if (e instanceof ApiError && e.status === 401) { writeAuth(null); setAuth(null); setInitial(null); }
+      setError(e instanceof Error ? e.message : 'Could not load Django data.');
+    }).finally(() => { if (live) setLoading(false); });
+    return () => { live = false; };
+  }, [auth, retry]);
+  const signOut = () => { writeAuth(null); setAuth(null); setInitial(null); setError(''); };
+  const signIn = async (mode: 'login' | 'register', username: string, password: string) => {
+    const next = await remote.authenticate(mode, username, password);
+    writeAuth(next); setAuth(next);
+  };
+  if (loading) return <main className="p-8"><p role="status">Loading your Django workspace…</p></main>;
+  if (auth && initial) return <Workspace auth={auth} initial={initial} signOut={signOut}/>;
+  if (auth) return <main className="p-8"><section className="card"><p role="alert">{error || 'Unable to load your workspace.'}</p>
+    <Button primary onClick={() => setRetry(n => n + 1)}>Retry</Button> <Button onClick={signOut}>Sign out</Button></section></main>;
+  return <Login signIn={signIn} initialError={error}/>;
+}
+function Login({ signIn, initialError }: { signIn: (m: 'login' | 'register', u: string, p: string) => Promise<void>; initialError: string }) {
+  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [username, setUsername] = useState(''); const [password, setPassword] = useState('');
+  const [endpoint, setEndpointValue] = useState(configuredEndpoint());
+  const [error, setError] = useState(initialError); const [busy, setBusy] = useState(false);
+  const [settings, setSettings] = useState(!apiBase);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); setBusy(true); setError('');
+    try { await signIn(mode, username, password); } catch (e) { setError(e instanceof Error ? e.message : 'Sign in failed.'); }
+    finally { setBusy(false); }
+  };
+  const configure = (e: React.FormEvent) => {
+    e.preventDefault();
+    try { saveEndpoint(endpoint); window.location.reload(); } catch (e) { setError(e instanceof Error ? e.message : 'Invalid URL.'); }
+  };
+  return <main className="min-h-screen grid place-items-center p-4"><section className="card w-full max-w-md">
+    <div className="eyebrow">Interview Studio</div><h1 className="mt-2">{settings ? 'Connect Django' : mode === 'login' ? 'Sign in' : 'Create account'}</h1>
+    <p className="muted mb-4">Your questions, plans and practice records come from Django.</p>
+    {error && <p role="alert" className="empty mb-3">{error}</p>}
+    {settings ? <form onSubmit={configure}><label className="field">Django API URL<input type="url" required value={endpoint} onChange={e => setEndpointValue(e.target.value)} placeholder="https://your-api.example/api"/></label>
+      <button className="btn-primary" type="submit">Connect API</button>
+      {apiBase && <button className="link ml-3" type="button" onClick={() => setSettings(false)}>Cancel</button>}
+    </form> : <>
+      <form onSubmit={submit}>
+        <label className="field">Username<input required autoComplete="username" value={username} onChange={e => setUsername(e.target.value)}/></label>
+        <label className="field">Password<input required type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={e => setPassword(e.target.value)}/></label>
+        <button className="btn-primary" type="submit" disabled={busy}>{mode === 'login' ? 'Sign in' : 'Register'}</button>
+        <button className="link ml-3" type="button" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(''); }}>{mode === 'login' ? 'Create account' : 'Use existing account'}</button>
+      </form>
+      {!import.meta.env.DEV && !import.meta.env.VITE_API_URL && <button className="link mt-4" onClick={() => setSettings(true)}>Change API URL</button>}
+    </>}
+  </section></main>;
+}
+function Workspace({ auth, initial, signOut }: { auth: Auth; initial: StudioState; signOut: () => void }) {
+  const [view, setView] = useState<View>('overview');
+  const [state, setState] = useState<StudioState>(initial);
   const [selected, setSelected] = useState<Question | null>(null);
   const [filterTech, setFilterTech] = useState('All technologies');
-  const [authOpen, setAuthOpen] = useState(false);
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const toast = (message: string) => { setNotice(message); window.setTimeout(() => setNotice(''), 3500); };
-  useEffect(() => {
-    if (!auth) { setState(readGuest()); return; }
-    let live = true;
-    remote.state(auth.token).then(s => { if (live) setState(s); }).catch(e => {
-      if (live) { writeAuth(null); setAuth(null); setNotice(e.message + ' Signed out.'); }
-    });
-    return () => { live = false; };
-  }, [auth]);
   const navigate = (v: View) => { setView(v); window.scrollTo(0, 0); };
   const practice = (q: Question) => { setSelected(q); navigate('sessions'); };
   const reviewTech = (t: string) => { setFilterTech(t); navigate('bank'); };
-  const commit = (next: StudioState) => { setState(next); if (!auth) writeGuest(next); };
   const run = async (fn: () => Promise<void>) => {
     if (busy) return;
     setBusy(true);
-    try { await fn(); } catch (e) { toast(e instanceof Error ? e.message : 'Something went wrong.'); }
-    finally { setBusy(false); }
+    try { await fn(); } catch (e) {
+      toast(e instanceof Error ? e.message : 'Something went wrong.');
+      if (e instanceof ApiError && e.status === 401) signOut();
+    } finally { setBusy(false); }
   };
   const saveSession = (input: SessionInput) => run(async () => {
-    const record = auth ? await remote.session(auth.token, input) : { ...input, id: Date.now(), created_at: new Date().toISOString() };
-    commit({ ...state, sessions: [record, ...state.sessions] }); setSelected(null); toast('Session saved.');
+    const record = await remote.session(auth.token, input);
+    setState(s => ({ ...s, sessions: [record, ...s.sessions] })); setSelected(null); toast('Session saved.');
   });
   const saveAttempt = (input: AttemptInput) => run(async () => {
-    const record = auth ? await remote.attempt(auth.token, input) : { ...input, id: Date.now(), created_at: new Date().toISOString() };
-    commit({ ...state, attempts: [record, ...state.attempts] }); toast('Challenge attempt saved.');
+    const record = await remote.attempt(auth.token, input);
+    setState(s => ({ ...s, attempts: [record, ...s.attempts] })); toast('Challenge attempt saved.');
   });
   const savePlan = (plan: Plan) => run(async () => {
-    const saved = auth ? await remote.plan(auth.token, plan) : plan;
-    commit({ ...state, plan: saved }); toast('Role plan saved.');
+    const saved = await remote.plan(auth.token, plan);
+    setState(s => ({ ...s, plan: saved })); toast('Role plan saved.');
   });
-  const signIn = (mode: 'login' | 'register', username: string, password: string) => run(async () => {
-    const nextAuth = await remote.authenticate(mode, username, password);
-    const next = await remote.state(nextAuth.token);
-    writeAuth(nextAuth); setState(next); setAuth(nextAuth); setAuthOpen(false); toast('Account connected.');
-  });
-  const signOut = () => { writeAuth(null); setAuth(null); setState(readGuest()); toast('Signed out. Guest workspace restored.'); };
   const current = nav.find(n => n.id === view)!;
   return <div className="shell">
     <aside className="sidebar">
@@ -84,7 +130,7 @@ function App() {
     </aside>
     <main className="main">
       <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> <b>{current.label}</b></div>
-        <button className="account" onClick={() => auth ? signOut() : setAuthOpen(true)}><Icon name="user" width={17} height={17}/>{auth ? auth.username + ' · Sign out' : 'Guest workspace'}</button>
+        <button className="account" onClick={signOut}><Icon name="user" width={17} height={17}/>{auth.username} · Sign out</button>
       </header>
       <div className="page">
         {view === 'overview' && <Overview state={state} go={navigate} practice={practice} reviewTech={reviewTech}/>}
@@ -95,7 +141,6 @@ function App() {
         {view === 'plan' && <RolePlan plan={state.plan} save={savePlan} busy={busy}/>}
       </div>
     </main>
-    {authOpen && <AuthModal close={() => setAuthOpen(false)} signIn={signIn} busy={busy}/>}
     {notice && <div className="toast" role="status">{notice}</div>}
   </div>;
 }
@@ -248,7 +293,7 @@ function RolePlan({ plan, save, busy }: { plan: Plan; save: (p: Plan) => void; b
   return <><Heading tag="Adapt your preparation" title="Role plan" description="Set your target role and the priority of each technology."/>
     <section className="card"><h2>Target role</h2><div className="form-grid mt-3">
       <label className="field">Role title<input value={draft.role} onChange={e => update({ role: e.target.value })} maxLength={150}/></label>
-      <label className="field">Primary focus<select value={draft.focus} onChange={e => update({ focus: e.target.value, priorities: focusPriorities(e.target.value) })}>{['Full-stack','Frontend','Backend','Mobile','Data systems'].map(x => <option key={x}>{x}</option>)}</select></label>
+      <label className="field">Primary focus<select value={draft.focus} onChange={e => update({ focus: e.target.value, priorities: focusPriorities(e.target.value) })}>{focuses.map(x => <option key={x}>{x}</option>)}</select></label>
       <label className="field wide">Role notes<textarea value={draft.notes} onChange={e => update({ notes: e.target.value })} placeholder="Company context, interview date, or skills to emphasise"/></label>
     </div></section>
     <section className="card mt-4"><h2>Technology emphasis</h2><p className="muted mb-3">Changing focus sets suggested priorities. You can adjust them before saving.</p>
@@ -259,18 +304,5 @@ function RolePlan({ plan, save, busy }: { plan: Plan; save: (p: Plan) => void; b
       <Button primary disabled={busy || !dirty || !draft.role.trim()} onClick={() => save(draft)}>Save role plan</Button>
     </section>
   </>;
-}
-function AuthModal({ close, signIn, busy }: { close: () => void; signIn: (m: 'login' | 'register', u: string, p: string) => void; busy: boolean }) {
-  const [mode, setMode] = useState<'login' | 'register'>('login'); const [username, setUsername] = useState(''); const [password, setPassword] = useState('');
-  return <div className="overlay" role="presentation"><section className="modal" role="dialog" aria-modal="true" aria-label="Connect account">
-    <div className="card-heading"><div><h2>{mode === 'login' ? 'Sign in' : 'Create an account'}</h2><p className="muted">Sync your practice records with Django.</p></div><button className="link" onClick={close}>Close</button></div>
-    {!apiBase && <p className="empty">Set VITE_API_URL to your Django API URL to enable accounts.</p>}
-    <form onSubmit={e => { e.preventDefault(); signIn(mode, username, password); }}>
-      <label className="field">Username<input required autoComplete="username" value={username} onChange={e => setUsername(e.target.value)}/></label>
-      <label className="field">Password<input required type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={e => setPassword(e.target.value)}/></label>
-      <button type="submit" className="btn-primary" disabled={busy || !apiBase}>{mode === 'login' ? 'Sign in' : 'Register'}</button>
-      <button type="button" className="link ml-3" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>{mode === 'login' ? 'Create account' : 'Use existing account'}</button>
-    </form>
-  </section></div>;
 }
 createRoot(document.getElementById('root')!).render(<App/>);

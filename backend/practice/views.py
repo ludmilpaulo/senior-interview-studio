@@ -14,11 +14,18 @@ from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from .models import Profile, Session, Attempt
 
-CATALOG = json.loads((Path(__file__).resolve().parents[2] / "packages/shared/catalog.json").read_text())
+CATALOG = json.loads(Path(__file__).with_name("catalog.json").read_text())
 TECHS = CATALOG["technologies"]
 STAGES = CATALOG["stages"]
 QUESTIONS = {q["id"]: q for q in CATALOG["questions"]}
 CHALLENGES = {q["id"]: q for q in CATALOG["challenges"]}
+FOCUS_PRESETS = {
+    "Full-stack": [5, 5, 5, 3, 3, 4],
+    "Frontend": [5, 5, 2, 2, 5, 2],
+    "Backend": [2, 5, 5, 1, 1, 5],
+    "Mobile": [4, 5, 2, 5, 2, 2],
+    "Data systems": [2, 4, 4, 1, 1, 5],
+}
 SALT = "interview-studio-api-v1"
 User = get_user_model()
 
@@ -145,6 +152,13 @@ def serialize_session(s):
 def serialize_attempt(a):
     return {"id": a.pk, "challenge_id": a.challenge_id, "code": a.code, "notes": a.notes,
             "duration_seconds": a.duration_seconds, "created_at": a.created_at.isoformat()}
+
+
+@protected(["GET"])
+def catalog(request):
+    return response({**CATALOG, "focus_presets": {
+        name: dict(zip(TECHS, values)) for name, values in FOCUS_PRESETS.items()
+    }})
 
 
 @protected(["GET"])

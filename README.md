@@ -1,53 +1,51 @@
 # Senior Interview Studio
 
-A full-stack interview practice workspace with a React and TypeScript web app, Tailwind CSS, a Django JSON API, and a React Native app built with Expo.
+A senior interview practice workspace with a React and TypeScript web app, Tailwind CSS, a React Native Expo app, and a Django JSON API.
 
-## Features
+## Data and authentication
 
-- Dashboard with recorded sessions, confidence, coding attempts, and technology readiness
-- 36 guided questions across React, TypeScript, Django, React Native, Tailwind CSS, and PostgreSQL
-- Filters for technology, difficulty, interview stage, and search
-- Six timed coding challenges with line-by-line explanations and saved code and notes
-- Mock session timers, answers, confidence ratings, and feedback
-- Weak-area review and editable role plans with focus-based priority presets
-- Local guest storage and optional Django accounts for cross-device records
+Both clients require a Django account. Django serves the question bank, coding challenges, explanations, filter options and role presets through the authenticated `GET /api/catalog/` endpoint. It stores plans, answers, feedback, confidence ratings and coding attempts per user in its database. The clients calculate dashboard summaries from the records returned by Django.
+
+The web app keeps its signed authentication token in session storage. Mobile keeps its token in Expo SecureStore. The web app may save the API URL in local storage. Practice records are never saved locally by these clients. Previous guest records, if any, remain on the device and are not automatically imported.
 
 ## Repository layout
 
-- `apps/web` — React, TypeScript, Vite, Tailwind CSS
-- `apps/mobile` — Expo, React Native, TypeScript
+- `apps/web` — React, TypeScript, Vite and Tailwind CSS
+- `apps/mobile` — Expo, React Native and TypeScript
 - `backend` — Django API, SQLite by default, optional PostgreSQL
-- `packages/shared` — shared catalog and TypeScript types
+- `backend/practice/catalog.json` — server-owned interview content
+- `packages/shared` — client types and display calculations
 - `scripts` — catalog generation and static Pages build
-- `index.html`, `assets` — generated web build for GitHub Pages
+- `index.html`, `assets` — static web build for GitHub Pages
 
-## Run the API
+## Run both services in GitHub Codespaces
 
-Use Python 3.12 or newer.
+Select **Code → Codespaces → Create codespace on main**. The development container installs dependencies, migrates the database and starts Django and the web app. Open the forwarded **Interview Studio** port 5173. Vite proxies `/api` to Django on the private loopback interface.
+
+Codespaces runs while active and may use your GitHub allowance or incur charges. Keep the forwarded port private for personal practice. This setup is intended for development. Logs are in `/tmp/interview-studio-django.log` and `/tmp/interview-studio-web.log`.
+
+## Run locally
+
+Use Python 3.12+ and Node.js 22+.
 
 ```sh
 python3 -m venv backend/.venv
 source backend/.venv/bin/activate
 pip install -r backend/requirements.txt
 python backend/manage.py migrate
-python backend/manage.py runserver 0.0.0.0:8000
+python backend/manage.py runserver 127.0.0.1:8000
 ```
 
-The API is at `http://localhost:8000/api`. Register from the web or mobile account screen. Guest records remain on the current device and are separate from account records.
-
-## Run the web app
-
-Use Node.js 22 or newer.
+In another terminal run the web app.
 
 ```sh
 npm --prefix apps/web ci
-cp apps/web/.env.example apps/web/.env
 npm run web
 ```
 
-Open http://localhost:5173. The app works as a local guest without the API. To connect a deployed API, set `VITE_API_URL` to its full `/api` URL before building.
+Open http://localhost:5173 and create an account. The Vite development server proxies API requests to Django. An optional `VITE_API_URL` overrides the proxy.
 
-## Run the mobile app
+## Mobile
 
 ```sh
 npm --prefix apps/mobile ci
@@ -55,33 +53,23 @@ cp apps/mobile/.env.example apps/mobile/.env
 npm run mobile
 ```
 
-Open the Expo project on a device or emulator. Set `EXPO_PUBLIC_API_URL` to the API address reachable from that device. Android emulators can use `http://10.0.2.2:8000/api`. Physical devices need the computer's LAN address and an allowed Django host. Guest mode works without an API.
-
-## Run both services in GitHub Codespaces
-
-Open the repository on GitHub, select **Code → Codespaces → Create codespace on main**. The development container installs dependencies, migrates the database, and starts Django and the web app. Open the forwarded **Interview Studio** port 5173. The web server proxies `/api` to Django on the private loopback interface, so account features work through the same forwarded URL.
-
-Codespaces runs while the environment is active and may use your GitHub allowance or incur charges. Keep the forwarded port private for personal practice. This development setup is intended for private use. The public GitHub Pages site below remains available independently and uses guest storage.
-
-If a service fails to start, inspect `/tmp/interview-studio-django.log` and `/tmp/interview-studio-web.log` in the Codespaces terminal. The mobile app source is also available in Codespaces and can be started with `npm run mobile`.
+Set `EXPO_PUBLIC_API_URL` to a reachable Django API URL. Android emulators can use `http://10.0.2.2:8000/api`. Physical devices need a reachable host and an allowed Django host. Use HTTPS for deployed services.
 
 ## GitHub Pages
 
-The checked-in root `index.html` and `assets` contain a static guest-capable build. To refresh them after web changes:
+GitHub Pages serves the static web client at https://ludmilpaulo.github.io/senior-interview-studio/. Enter the deployed Django HTTPS API URL ending in `/api` on the connection screen. The URL can also be set with `VITE_API_URL` before building. Configure Django to allow the Pages origin in CORS.
 
-```sh
-npm run build:pages
-```
+Pages cannot run Django. A publicly reachable Django deployment is required for the Pages client to sign in and load data. For a development-only full-stack session, use Codespaces.
 
-Commit the generated files with the source. GitHub Pages can publish the `main` branch root. Account features require a separately hosted Django API and a rebuild with `VITE_API_URL` set. GitHub Pages cannot run Django.
+To refresh the checked-in static build run `npm run build:pages` and commit the generated files.
 
 ## Deployment and security
 
-For production, set `DJANGO_DEBUG=false`, a strong `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, and `CORS_ALLOWED_ORIGINS` to the exact web origin. Serve the API over HTTPS using a production WSGI server such as Gunicorn. Configure trusted proxy HTTPS handling at your hosting provider. Run migrations before starting the service.
+For production, set `DJANGO_DEBUG=false`, a strong `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` and `CORS_ALLOWED_ORIGINS` to the exact web origin. Serve the API over HTTPS using a production WSGI server such as Gunicorn. Configure trusted proxy HTTPS handling at your hosting provider and run migrations before starting the service.
 
-Set `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, and `POSTGRES_PORT` to use PostgreSQL. Without `POSTGRES_DB`, Django uses SQLite. Keep secrets in deployment environment variables. The example environment files are templates and are not automatically loaded by Django.
+Set `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST` and `POSTGRES_PORT` to use PostgreSQL. Without `POSTGRES_DB`, Django uses SQLite. Keep secrets in deployment environment variables. Example environment files are templates and Django does not load them automatically.
 
-API tokens expire after seven days and are invalidated when the account password changes. The web stores tokens in session storage and mobile uses Expo SecureStore. Use shared rate limiting and monitoring in production. The included authentication limiter is per-process.
+Tokens expire after seven days and are invalidated when the account password changes. Use shared rate limiting and monitoring in production. The included authentication limiter is per-process.
 
 ## Verification
 
@@ -91,4 +79,4 @@ npm --prefix apps/web run build
 npm --prefix apps/mobile run check
 ```
 
-The API tests cover authentication, user isolation, plan updates, attempts, validation, and token invalidation. Coding practice records code and explanations without executing submitted code.
+The API tests cover authentication, catalog access, user isolation, plan updates, attempts, validation and token invalidation. Coding practice records code and explanations without executing submitted code.

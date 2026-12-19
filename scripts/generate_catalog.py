@@ -1,4 +1,4 @@
-"""Generate the shared interview catalog. Edit the tuples to extend the bank."""
+"""Generate the Django interview catalog. Edit the tuples to extend the bank."""
 import json
 from pathlib import Path
 
@@ -74,4 +74,4 @@ out = {
  "questions": [{"id": i, "tech": t, "difficulty": d, "stage": s, "title": q, "guidance": g} for i,t,d,s,q,g in questions],
  "challenges": [{"id": i, "tech": t, "difficulty": d, "title": q, "minutes": m, "requirements": r, "lines": [{"code": c, "explanation": e} for c,e in zip(lines, explanations)]} for i,t,d,q,m,r,lines,explanations in challenges]
 }
-Path("packages/shared/catalog.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
+Path("backend/practice/catalog.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
