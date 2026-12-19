@@ -20,7 +20,7 @@ export function saveEndpoint(value: string) {
   localStorage.setItem(ENDPOINT, url.toString().replace(/\/$/, ''));
   writeAuth(null);
 }
-export const apiBase = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api' : configuredEndpoint());
+export const apiBase = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api' : (configuredEndpoint() || 'https://kudya.pythonanywhere.com/api'));
 export const remote = {
   authenticate: (mode: 'login' | 'register', username: string, password: string) => api<Auth>(apiBase, 'auth/' + mode + '/', 'POST', { username, password }),
   plan: (token: string, plan: Plan) => api<Plan>(apiBase, 'plan/', 'PUT', plan, token),

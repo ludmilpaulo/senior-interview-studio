@@ -8,7 +8,7 @@ import {
 
 type Page = 'Overview' | 'Questions' | 'Coding' | 'Sessions' | 'Review' | 'Role plan';
 const pages: Page[] = ['Overview', 'Questions', 'Coding', 'Sessions', 'Review', 'Role plan'];
-const base = process.env.EXPO_PUBLIC_API_URL || '';
+const base = process.env.EXPO_PUBLIC_API_URL || 'https://kudya.pythonanywhere.com/api';
 const authKey = 'studio-auth-v1';
 
 function Action({ title, onPress, secondary = false, disabled = false }: { title: string; onPress: () => void; secondary?: boolean; disabled?: boolean }) {

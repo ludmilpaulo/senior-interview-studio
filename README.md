@@ -53,13 +53,13 @@ cp apps/mobile/.env.example apps/mobile/.env
 npm run mobile
 ```
 
-Set `EXPO_PUBLIC_API_URL` to a reachable Django API URL. Android emulators can use `http://10.0.2.2:8000/api`. Physical devices need a reachable host and an allowed Django host. Use HTTPS for deployed services.
+Mobile defaults to https://kudya.pythonanywhere.com/api. Set `EXPO_PUBLIC_API_URL` to override it with a reachable Django API URL. Android emulators can use `http://10.0.2.2:8000/api`. Physical devices need a reachable host and an allowed Django host. Use HTTPS for deployed services.
 
 ## GitHub Pages
 
-GitHub Pages serves the static web client at https://ludmilpaulo.github.io/senior-interview-studio/. Enter the deployed Django HTTPS API URL ending in `/api` on the connection screen. The URL can also be set with `VITE_API_URL` before building. Configure Django to allow the Pages origin in CORS.
+GitHub Pages serves the static web client at https://ludmilpaulo.github.io/senior-interview-studio/. The published client defaults to the Django API at https://kudya.pythonanywhere.com/api. Use Change API URL on the sign-in screen to select another deployment, or set `VITE_API_URL` before building. Django must allow the Pages origin in CORS.
 
-Pages cannot run Django. A publicly reachable Django deployment is required for the Pages client to sign in and load data. For a development-only full-stack session, use Codespaces.
+Django is hosted separately on PythonAnywhere. The free PythonAnywhere web app requires monthly renewal and currently uses SQLite for persistence. For a development-only full-stack session, use Codespaces.
 
 To refresh the checked-in static build run `npm run build:pages` and commit the generated files.
 
