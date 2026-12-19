@@ -1,0 +1,10 @@
+{
+  "name": "senior-interview-studio",
+  "private": true,
+  "scripts": {
+    "web": "npm --prefix apps/web run dev",
+    "build:web": "npm --prefix apps/web run build",
+    "mobile": "npm --prefix apps/mobile run start",
+    "build:pages": "npm run build:web && node scripts/build-pages.mjs"
+  }
+}

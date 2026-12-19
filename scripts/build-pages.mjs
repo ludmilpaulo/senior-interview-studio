@@ -1,0 +1,10 @@
+import { cp, rm, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const dist = resolve(root, 'apps/web/dist');
+await rm(resolve(root, 'assets'), { recursive: true, force: true });
+await cp(resolve(dist, 'assets'), resolve(root, 'assets'), { recursive: true });
+await cp(resolve(dist, 'index.html'), resolve(root, 'index.html'));
+await writeFile(resolve(root, '.nojekyll'), '');
+console.log('Static web build copied to the repository root for GitHub Pages.');

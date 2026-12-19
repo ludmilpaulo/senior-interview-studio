@@ -1,0 +1,738 @@
+{
+  "technologies": [
+    "React",
+    "TypeScript",
+    "Django",
+    "React Native",
+    "Tailwind CSS",
+    "PostgreSQL"
+  ],
+  "stages": [
+    "Fundamentals",
+    "System design",
+    "Code review",
+    "Debugging",
+    "Behavioural"
+  ],
+  "difficulties": [
+    "Intermediate",
+    "Advanced",
+    "Senior"
+  ],
+  "questions": [
+    {
+      "id": "react-render",
+      "tech": "React",
+      "difficulty": "Senior",
+      "stage": "Debugging",
+      "title": "A dashboard becomes slow after adding live updates. How do you investigate?",
+      "guidance": [
+        "Measure interaction latency and profile commits",
+        "Identify state ownership and unnecessary renders",
+        "Validate the fix with before/after measurements"
+      ]
+    },
+    {
+      "id": "react-state",
+      "tech": "React",
+      "difficulty": "Advanced",
+      "stage": "Fundamentals",
+      "title": "Where should state live in a large React application?",
+      "guidance": [
+        "Separate local, shared and server state",
+        "Derive values when possible",
+        "Explain ownership and update frequency"
+      ]
+    },
+    {
+      "id": "react-effects",
+      "tech": "React",
+      "difficulty": "Senior",
+      "stage": "Code review",
+      "title": "Review an effect that fetches data whenever a filter changes. What can go wrong?",
+      "guidance": [
+        "Handle stale responses and cancellation",
+        "Include reactive dependencies",
+        "Clean up and test rapid changes"
+      ]
+    },
+    {
+      "id": "react-design",
+      "tech": "React",
+      "difficulty": "Senior",
+      "stage": "System design",
+      "title": "Design a reusable accessible component library for several teams.",
+      "guidance": [
+        "Define accessible primitives and tokens",
+        "Version APIs and test keyboard interactions",
+        "Plan adoption and breaking changes"
+      ]
+    },
+    {
+      "id": "ts-narrow",
+      "tech": "TypeScript",
+      "difficulty": "Advanced",
+      "stage": "Fundamentals",
+      "title": "Model a payment request lifecycle with discriminated unions.",
+      "guidance": [
+        "Use a literal discriminant",
+        "Narrow in a switch",
+        "Check exhaustiveness with never"
+      ]
+    },
+    {
+      "id": "ts-boundary",
+      "tech": "TypeScript",
+      "difficulty": "Senior",
+      "stage": "Code review",
+      "title": "An API client casts JSON to a generic type. How would you improve it?",
+      "guidance": [
+        "Explain compile-time limitations",
+        "Validate unknown data at runtime",
+        "Return actionable errors"
+      ]
+    },
+    {
+      "id": "ts-generics",
+      "tech": "TypeScript",
+      "difficulty": "Advanced",
+      "stage": "Code review",
+      "title": "Design a typed pagination helper that preserves item types.",
+      "guidance": [
+        "Use a generic type parameter",
+        "Constrain inputs only where necessary",
+        "Handle empty and partial pages"
+      ]
+    },
+    {
+      "id": "ts-migrate",
+      "tech": "TypeScript",
+      "difficulty": "Senior",
+      "stage": "System design",
+      "title": "How would you migrate a large JavaScript codebase to strict TypeScript?",
+      "guidance": [
+        "Migrate incrementally",
+        "Prioritise boundaries and tests",
+        "Track unsafe assertions and strictness"
+      ]
+    },
+    {
+      "id": "django-query",
+      "tech": "Django",
+      "difficulty": "Senior",
+      "stage": "Debugging",
+      "title": "A list endpoint issues hundreds of database queries. How do you fix it?",
+      "guidance": [
+        "Measure query counts",
+        "Use select_related or prefetch_related appropriately",
+        "Check pagination and query plans"
+      ]
+    },
+    {
+      "id": "django-order",
+      "tech": "Django",
+      "difficulty": "Senior",
+      "stage": "System design",
+      "title": "Design an idempotent order creation endpoint.",
+      "guidance": [
+        "Use a unique idempotency key",
+        "Choose transaction boundaries",
+        "Schedule side effects after commit"
+      ]
+    },
+    {
+      "id": "django-perm",
+      "tech": "Django",
+      "difficulty": "Advanced",
+      "stage": "Code review",
+      "title": "Review a view that returns an order by ID to any signed-in user.",
+      "guidance": [
+        "Scope queries to the current user",
+        "Test object-level access",
+        "Avoid exposing sensitive fields"
+      ]
+    },
+    {
+      "id": "django-test",
+      "tech": "Django",
+      "difficulty": "Advanced",
+      "stage": "Fundamentals",
+      "title": "When would you use TestCase versus TransactionTestCase?",
+      "guidance": [
+        "Explain transaction wrapping",
+        "Identify tests requiring real commits",
+        "Keep tests isolated"
+      ]
+    },
+    {
+      "id": "rn-offline",
+      "tech": "React Native",
+      "difficulty": "Senior",
+      "stage": "System design",
+      "title": "Design offline-first editing and synchronization on mobile.",
+      "guidance": [
+        "Persist pending edits locally",
+        "Define conflict resolution and retries",
+        "Show sync state to users"
+      ]
+    },
+    {
+      "id": "rn-platform",
+      "tech": "React Native",
+      "difficulty": "Advanced",
+      "stage": "Debugging",
+      "title": "A screen works on iOS but fails on Android. How do you investigate?",
+      "guidance": [
+        "Reproduce on affected devices",
+        "Inspect native logs and platform differences",
+        "Add a regression test"
+      ]
+    },
+    {
+      "id": "rn-list",
+      "tech": "React Native",
+      "difficulty": "Senior",
+      "stage": "Code review",
+      "title": "A long mobile list drops frames. What would you inspect?",
+      "guidance": [
+        "Profile JS and native rendering",
+        "Use stable keys and efficient items",
+        "Tune virtualization with measurements"
+      ]
+    },
+    {
+      "id": "rn-release",
+      "tech": "React Native",
+      "difficulty": "Senior",
+      "stage": "System design",
+      "title": "Plan a safe mobile release with backward-compatible APIs.",
+      "guidance": [
+        "Support older client versions",
+        "Use staged rollout and monitoring",
+        "Plan rollback and feature flags"
+      ]
+    },
+    {
+      "id": "tw-system",
+      "tech": "Tailwind CSS",
+      "difficulty": "Senior",
+      "stage": "System design",
+      "title": "How would you keep Tailwind styles consistent across teams?",
+      "guidance": [
+        "Define design tokens",
+        "Build accessible component primitives",
+        "Document variants and review exceptions"
+      ]
+    },
+    {
+      "id": "tw-responsive",
+      "tech": "Tailwind CSS",
+      "difficulty": "Advanced",
+      "stage": "Fundamentals",
+      "title": "Design a responsive dashboard for narrow screens.",
+      "guidance": [
+        "Start with mobile layout",
+        "Use responsive grid and readable spacing",
+        "Test focus and content order"
+      ]
+    },
+    {
+      "id": "tw-variants",
+      "tech": "Tailwind CSS",
+      "difficulty": "Advanced",
+      "stage": "Code review",
+      "title": "Review a component with many conflicting utility classes.",
+      "guidance": [
+        "Extract meaningful variants",
+        "Keep class names statically discoverable",
+        "Test combinations"
+      ]
+    },
+    {
+      "id": "tw-access",
+      "tech": "Tailwind CSS",
+      "difficulty": "Senior",
+      "stage": "Debugging",
+      "title": "A focus indicator disappears in the dark theme. How do you diagnose it?",
+      "guidance": [
+        "Inspect computed styles",
+        "Check contrast and focus-visible",
+        "Test keyboard navigation"
+      ]
+    },
+    {
+      "id": "pg-plan",
+      "tech": "PostgreSQL",
+      "difficulty": "Senior",
+      "stage": "Debugging",
+      "title": "A query regresses after a table grows tenfold. Walk through your response.",
+      "guidance": [
+        "Inspect EXPLAIN ANALYZE carefully",
+        "Compare estimates and statistics",
+        "Evaluate indexes and write costs"
+      ]
+    },
+    {
+      "id": "pg-lock",
+      "tech": "PostgreSQL",
+      "difficulty": "Senior",
+      "stage": "System design",
+      "title": "Choose an isolation strategy for a reservation workflow.",
+      "guidance": [
+        "Identify concurrency anomalies",
+        "Consider row locks and constraints",
+        "Handle retries for serialization failures"
+      ]
+    },
+    {
+      "id": "pg-index",
+      "tech": "PostgreSQL",
+      "difficulty": "Advanced",
+      "stage": "Fundamentals",
+      "title": "When would you choose a composite or partial index?",
+      "guidance": [
+        "Match predicates and ordering",
+        "Discuss selectivity",
+        "Measure storage and write overhead"
+      ]
+    },
+    {
+      "id": "pg-migrate",
+      "tech": "PostgreSQL",
+      "difficulty": "Senior",
+      "stage": "Code review",
+      "title": "Review a migration adding a required column to a large table.",
+      "guidance": [
+        "Assess locking and backfill cost",
+        "Use staged compatible changes",
+        "Plan verification and rollback"
+      ]
+    },
+    {
+      "id": "react-memo",
+      "tech": "React",
+      "difficulty": "Intermediate",
+      "stage": "Fundamentals",
+      "title": "When does memoization help a component?",
+      "guidance": [
+        "Measure render cost first",
+        "Explain stable props",
+        "Consider complexity and memory"
+      ]
+    },
+    {
+      "id": "ts-null",
+      "tech": "TypeScript",
+      "difficulty": "Intermediate",
+      "stage": "Fundamentals",
+      "title": "How do you safely handle a nullable API field?",
+      "guidance": [
+        "Enable strict null checks",
+        "Narrow before access",
+        "Choose a useful fallback"
+      ]
+    },
+    {
+      "id": "django-rel",
+      "tech": "Django",
+      "difficulty": "Intermediate",
+      "stage": "Fundamentals",
+      "title": "When would you use select_related versus prefetch_related?",
+      "guidance": [
+        "Explain SQL joins",
+        "Distinguish many-valued relations",
+        "Measure query counts"
+      ]
+    },
+    {
+      "id": "rn-list-basics",
+      "tech": "React Native",
+      "difficulty": "Intermediate",
+      "stage": "Fundamentals",
+      "title": "How does FlatList differ from rendering a long ScrollView?",
+      "guidance": [
+        "Explain virtualization",
+        "Use stable keys",
+        "Consider memory and item sizing"
+      ]
+    },
+    {
+      "id": "tw-break",
+      "tech": "Tailwind CSS",
+      "difficulty": "Intermediate",
+      "stage": "Fundamentals",
+      "title": "How do mobile-first breakpoint utilities work?",
+      "guidance": [
+        "Start with unprefixed styles",
+        "Apply larger breakpoints",
+        "Test content at each width"
+      ]
+    },
+    {
+      "id": "pg-join",
+      "tech": "PostgreSQL",
+      "difficulty": "Intermediate",
+      "stage": "Fundamentals",
+      "title": "When does a LEFT JOIN differ from an INNER JOIN?",
+      "guidance": [
+        "Explain unmatched rows",
+        "Discuss filtering in ON versus WHERE",
+        "Use an example with missing children"
+      ]
+    },
+    {
+      "id": "react-team",
+      "tech": "React",
+      "difficulty": "Senior",
+      "stage": "Behavioural",
+      "title": "Describe a time you resolved disagreement about frontend architecture.",
+      "guidance": [
+        "Set the context and constraints",
+        "Explain how evidence shaped the decision",
+        "Describe the outcome and learning"
+      ]
+    },
+    {
+      "id": "ts-team",
+      "tech": "TypeScript",
+      "difficulty": "Senior",
+      "stage": "Behavioural",
+      "title": "Tell us about introducing stricter types across a team.",
+      "guidance": [
+        "Explain the original risk",
+        "Describe incremental adoption",
+        "Share measurable results"
+      ]
+    },
+    {
+      "id": "django-team",
+      "tech": "Django",
+      "difficulty": "Senior",
+      "stage": "Behavioural",
+      "title": "Describe how you handled a production API incident.",
+      "guidance": [
+        "Explain impact and triage",
+        "Describe mitigation and communication",
+        "Share prevention work"
+      ]
+    },
+    {
+      "id": "rn-team",
+      "tech": "React Native",
+      "difficulty": "Senior",
+      "stage": "Behavioural",
+      "title": "Describe a difficult mobile release and your role in it.",
+      "guidance": [
+        "Explain platform constraints",
+        "Describe coordination and rollout",
+        "Reflect on the outcome"
+      ]
+    },
+    {
+      "id": "tw-team",
+      "tech": "Tailwind CSS",
+      "difficulty": "Senior",
+      "stage": "Behavioural",
+      "title": "How did you align designers and engineers on a design system?",
+      "guidance": [
+        "Describe competing needs",
+        "Explain feedback and decisions",
+        "Share adoption outcomes"
+      ]
+    },
+    {
+      "id": "pg-team",
+      "tech": "PostgreSQL",
+      "difficulty": "Senior",
+      "stage": "Behavioural",
+      "title": "Tell us about a database change that required careful rollout.",
+      "guidance": [
+        "Explain risk and scale",
+        "Describe staged rollout",
+        "Share verification and lessons"
+      ]
+    }
+  ],
+  "challenges": [
+    {
+      "id": "request",
+      "tech": "TypeScript",
+      "difficulty": "Senior",
+      "title": "Build a typed JSON request helper",
+      "minutes": 30,
+      "requirements": [
+        "Accept a URL and optional AbortSignal",
+        "Reject non-2xx responses with status context",
+        "Discuss runtime validation and tests"
+      ],
+      "lines": [
+        {
+          "code": "async function requestJson<T>(url: string, signal?: AbortSignal): Promise<T> {",
+          "explanation": "The generic describes the expected result and the optional signal supports cancellation."
+        },
+        {
+          "code": "  const response = await fetch(url, { signal });",
+          "explanation": "Wait for the HTTP response and forward cancellation."
+        },
+        {
+          "code": "  if (!response.ok) {",
+          "explanation": "Fetch resolves for HTTP error statuses, so check ok."
+        },
+        {
+          "code": "    throw new Error('HTTP ' + response.status);",
+          "explanation": "Include status in the error for diagnosis."
+        },
+        {
+          "code": "  }",
+          "explanation": "Close the error branch."
+        },
+        {
+          "code": "  return response.json() as Promise<T>;",
+          "explanation": "Parse JSON. The assertion does not validate runtime data."
+        },
+        {
+          "code": "}",
+          "explanation": "Close the function. Test success, errors, cancellation and invalid JSON."
+        }
+      ]
+    },
+    {
+      "id": "state",
+      "tech": "React",
+      "difficulty": "Senior",
+      "title": "Build a searchable product list",
+      "minutes": 25,
+      "requirements": [
+        "Keep search input in local state",
+        "Derive filtered products without an effect",
+        "Use stable keys and accessible labels"
+      ],
+      "lines": [
+        {
+          "code": "function ProductList({ products }: { products: { id: string; name: string }[] }) {",
+          "explanation": "Type the incoming products and define the component."
+        },
+        {
+          "code": "  const [query, setQuery] = useState('');",
+          "explanation": "Keep the current input in local state."
+        },
+        {
+          "code": "  const visible = products.filter(p => p.name.toLowerCase().includes(query.toLowerCase()));",
+          "explanation": "Derive the list from props and query."
+        },
+        {
+          "code": "  return (",
+          "explanation": "Start the rendered tree."
+        },
+        {
+          "code": "    <><label>Search <input value={query} onChange={e => setQuery(e.target.value)} /></label>",
+          "explanation": "Label the input and update state on change."
+        },
+        {
+          "code": "    <ul>{visible.map(p => <li key={p.id}>{p.name}</li>)}</ul></>",
+          "explanation": "Render each product with a stable key."
+        },
+        {
+          "code": "  );",
+          "explanation": "Close the return expression."
+        },
+        {
+          "code": "}",
+          "explanation": "Close the component."
+        }
+      ]
+    },
+    {
+      "id": "orders",
+      "tech": "Django",
+      "difficulty": "Senior",
+      "title": "Create an atomic order service",
+      "minutes": 30,
+      "requirements": [
+        "Create the order and its lines in one transaction",
+        "Validate quantities before writing",
+        "Schedule notifications after commit"
+      ],
+      "lines": [
+        {
+          "code": "@transaction.atomic",
+          "explanation": "Wrap the function in a database transaction."
+        },
+        {
+          "code": "def create_order(user, items):",
+          "explanation": "Accept the authenticated user and validated items."
+        },
+        {
+          "code": "    if not items or any(item['quantity'] <= 0 for item in items):",
+          "explanation": "Reject empty orders or nonpositive quantities."
+        },
+        {
+          "code": "        raise ValueError('Invalid items')",
+          "explanation": "Signal invalid input to the caller."
+        },
+        {
+          "code": "    order = Order.objects.create(user=user)",
+          "explanation": "Create the parent record."
+        },
+        {
+          "code": "    OrderLine.objects.bulk_create([",
+          "explanation": "Prepare a bulk insert."
+        },
+        {
+          "code": "        OrderLine(order=order, **item) for item in items",
+          "explanation": "Build each line from validated fields."
+        },
+        {
+          "code": "    ])",
+          "explanation": "Execute the insert."
+        },
+        {
+          "code": "    transaction.on_commit(lambda: notify_order(order.pk))",
+          "explanation": "Run notification after a successful commit. Use a durable outbox for reliable delivery."
+        },
+        {
+          "code": "    return order",
+          "explanation": "Return the created order."
+        }
+      ]
+    },
+    {
+      "id": "mobile",
+      "tech": "React Native",
+      "difficulty": "Advanced",
+      "title": "Render a mobile activity feed",
+      "minutes": 20,
+      "requirements": [
+        "Use FlatList for a long feed",
+        "Provide stable item keys",
+        "Expose accessible text"
+      ],
+      "lines": [
+        {
+          "code": "function Feed({ items }: { items: { id: string; title: string }[] }) {",
+          "explanation": "Type the incoming feed items."
+        },
+        {
+          "code": "  return (",
+          "explanation": "Return the native UI."
+        },
+        {
+          "code": "    <FlatList",
+          "explanation": "Use the virtualized list component."
+        },
+        {
+          "code": "      data={items}",
+          "explanation": "Provide the data source."
+        },
+        {
+          "code": "      keyExtractor={item => item.id}",
+          "explanation": "Use stable identifiers for reconciliation."
+        },
+        {
+          "code": "      renderItem={({ item }) => <Text>{item.title}</Text>}",
+          "explanation": "Render each item as native text."
+        },
+        {
+          "code": "    />",
+          "explanation": "Close the list."
+        },
+        {
+          "code": "  );",
+          "explanation": "Close the return expression."
+        },
+        {
+          "code": "}",
+          "explanation": "Close the component."
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "tech": "Tailwind CSS",
+      "difficulty": "Advanced",
+      "title": "Build a responsive metrics grid",
+      "minutes": 20,
+      "requirements": [
+        "Use one column on small screens",
+        "Expand the grid at larger breakpoints",
+        "Keep headings and values semantic"
+      ],
+      "lines": [
+        {
+          "code": "<section className=\"grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4\">",
+          "explanation": "Set a mobile-first grid with responsive breakpoints."
+        },
+        {
+          "code": "  {metrics.map(metric => (",
+          "explanation": "Map metrics to cards."
+        },
+        {
+          "code": "    <article key={metric.id} className=\"rounded-xl border bg-white p-4\">",
+          "explanation": "Use a stable key and consistent card spacing."
+        },
+        {
+          "code": "      <h2 className=\"text-sm text-slate-600\">{metric.label}</h2>",
+          "explanation": "Give each metric a heading."
+        },
+        {
+          "code": "      <p className=\"text-2xl font-semibold\">{metric.value}</p>",
+          "explanation": "Emphasize the value with typography."
+        },
+        {
+          "code": "    </article>",
+          "explanation": "Close the card."
+        },
+        {
+          "code": "  ))}",
+          "explanation": "Close the map expression."
+        },
+        {
+          "code": "</section>",
+          "explanation": "Close the section."
+        }
+      ]
+    },
+    {
+      "id": "sql",
+      "tech": "PostgreSQL",
+      "difficulty": "Senior",
+      "title": "Summarize customer order totals",
+      "minutes": 25,
+      "requirements": [
+        "Include customers with no orders",
+        "Count orders and sum totals",
+        "Discuss indexes and query plans"
+      ],
+      "lines": [
+        {
+          "code": "SELECT c.id, c.name,",
+          "explanation": "Select customer identity fields."
+        },
+        {
+          "code": "       COUNT(o.id) AS order_count,",
+          "explanation": "Count matching orders, ignoring nulls from the left join."
+        },
+        {
+          "code": "       COALESCE(SUM(o.total), 0) AS total",
+          "explanation": "Convert a missing sum to zero."
+        },
+        {
+          "code": "FROM customers c",
+          "explanation": "Start with all customers."
+        },
+        {
+          "code": "LEFT JOIN orders o ON o.customer_id = c.id",
+          "explanation": "Retain customers without orders."
+        },
+        {
+          "code": "GROUP BY c.id, c.name",
+          "explanation": "Aggregate per customer."
+        },
+        {
+          "code": "ORDER BY total DESC;",
+          "explanation": "Sort by total. Check the plan and index the join key when useful."
+        }
+      ]
+    }
+  ]
+}
