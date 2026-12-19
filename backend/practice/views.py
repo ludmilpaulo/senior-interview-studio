@@ -230,3 +230,15 @@ def attempts(request):
         notes=bounded_text(data, "notes", 10000), duration_seconds=bounded_int(data, "duration_seconds", 0, 86400),
     )
     return response(serialize_attempt(record), 201)
+
+
+@protected(["POST"])
+def delete_account(request):
+    if auth_limit(request):
+        return error("Too many attempts. Try again in a minute.", 429)
+    password = body(request).get("password")
+    if not isinstance(password, str) or len(password) > 1024 or not request.api_user.check_password(password):
+        return error("Confirm your current password to delete your account.", 400)
+    with transaction.atomic():
+        request.api_user.delete()
+    return response({"status": "deleted"})

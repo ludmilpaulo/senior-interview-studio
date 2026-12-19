@@ -71,3 +71,12 @@ class ApiTests(TestCase):
         self.assertTrue(data["questions"])
         self.assertTrue(data["challenges"])
         self.assertEqual(data["focus_presets"]["Backend"]["Django"], 5)
+
+    def test_account_deletion_requires_password_and_removes_owned_records(self):
+        token = self.register("delete-user")
+        other = self.register("keep-user")
+        self.assertEqual(self.post("auth/delete/", {"password": "wrong"}, token).status_code, 400)
+        self.assertEqual(self.post("auth/delete/", {"password": "Strong-test-passphrase-458!"}, token).status_code, 200)
+        self.assertEqual(self.client.get("/api/state/", HTTP_AUTHORIZATION="Bearer " + token).status_code, 401)
+        self.assertEqual(self.client.get("/api/state/", HTTP_AUTHORIZATION="Bearer " + other).status_code, 200)
+        self.assertFalse(get_user_model().objects.filter(username="delete-user").exists())

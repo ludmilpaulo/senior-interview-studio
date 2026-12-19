@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
   api, ApiError, loadWorkspace, challenges, focuses, difficulties, questions, readiness, recommended, stages, technologies, focusPriorities,
   type Auth, type Plan, type Question, type StudioState, type SessionInput, type AttemptInput,
@@ -37,6 +38,10 @@ function Title({ title, sub }: { title: string; sub: string }) {
 }
 
 export default function App() {
+  return <SafeAreaProvider><Root /></SafeAreaProvider>;
+}
+
+function Root() {
   const [auth, setAuth] = useState<Auth | null>(null);
   const [state, setState] = useState<StudioState | null>(null);
   const [loading, setLoading] = useState(true);
@@ -98,6 +103,7 @@ export default function App() {
         <Field label="Password" value={password} onChange={setPassword} secure/>
         <Action title={register ? 'Register' : 'Sign in'} onPress={signIn} disabled={busy || !base}/>
         <Action secondary title={register ? 'Use existing account' : 'Create account'} onPress={() => { setRegister(!register); setError(''); }}/>
+        <Action secondary title="Privacy policy" onPress={() => { void Linking.openURL('https://ludmilpaulo.github.io/senior-interview-studio/privacy.html'); }}/>
       </Card>
     </ScrollView>
   </KeyboardAvoidingView></SafeAreaView>;
@@ -117,6 +123,7 @@ function Workspace({ auth, initial, signOut }: { auth: Auth; initial: StudioStat
   const [seconds, setSeconds] = useState(0); const [started, setStarted] = useState<number | null>(null);
   const [solution, setSolution] = useState(false);
   const [draft, setDraft] = useState<Plan>(initial.plan);
+  const [deletePassword, setDeletePassword] = useState('');
   const challenge = challenges.find(c => c.id === challengeId)!;
   const elapsed = seconds + (started ? Math.floor((Date.now() - started) / 1000) : 0);
   const remaining = Math.max(0, challenge.minutes * 60 - elapsed);
@@ -155,6 +162,13 @@ function Workspace({ auth, initial, signOut }: { auth: Auth; initial: StudioStat
     const p = await api<Plan>(base, 'plan/', 'PUT', draft, auth.token);
     await commit({ ...state, plan: p }); notify('Role plan saved.');
   });
+  const deleteAccount = () => Alert.alert('Delete account permanently?', 'Your account and all saved practice data will be deleted.', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Delete permanently', style: 'destructive', onPress: () => run(async () => {
+      await api(base, 'auth/delete/', 'POST', { password: deletePassword }, auth.token);
+      await signOut();
+    }) },
+  ]);
   const changeChallenge = (id: string) => {
     setChallengeId(id); setCode(''); setNotes(''); setSeconds(0); setStarted(null); setSolution(false);
   };
@@ -225,6 +239,11 @@ function Workspace({ auth, initial, signOut }: { auth: Auth; initial: StudioStat
             <Field label="Starting confidence (0–100)" value={String(draft.confidence[t])} onChange={v => setDraft(d => ({ ...d, confidence: { ...d.confidence, [t]: Math.min(100, Math.max(0, Number(v) || 0)) } }))}/>
           </View>)}
           <Action title="Save role plan" onPress={savePlan} disabled={busy || !draft.role.trim()}/>
+        </Card>
+        <Card><Text style={styles.cardTitle}>Account and privacy</Text>
+          <Action secondary title="Privacy policy" onPress={() => { void Linking.openURL('https://ludmilpaulo.github.io/senior-interview-studio/privacy.html'); }}/>
+          <Field label="Confirm password to delete account" value={deletePassword} onChange={setDeletePassword} secure/>
+          <Action title="Delete account" onPress={deleteAccount} disabled={busy || !deletePassword}/>
         </Card>
       </>}
     </ScrollView>

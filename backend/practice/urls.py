@@ -5,6 +5,7 @@ urlpatterns = [
     path("health/", views.health),
     path("auth/register/", views.register),
     path("auth/login/", views.login),
+    path("auth/delete/", views.delete_account),
     path("catalog/", views.catalog),
     path("state/", views.state),
     path("plan/", views.plan),

@@ -1,0 +1,15 @@
+{
+  "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
+  "build": {
+    "development": { "developmentClient": true, "distribution": "internal" },
+    "preview": { "distribution": "internal" },
+    "production": {
+      "distribution": "store",
+      "autoIncrement": true,
+      "env": { "EXPO_PUBLIC_API_URL": "https://kudya.pythonanywhere.com/api" }
+    }
+  },
+  "submit": {
+    "production": { "android": { "track": "internal" } }
+  }
+}

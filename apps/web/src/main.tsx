@@ -72,6 +72,7 @@ function Login({ signIn, initialError }: { signIn: (m: 'login' | 'register', u: 
   return <main className="min-h-screen grid place-items-center p-4"><section className="card w-full max-w-md">
     <div className="eyebrow">Interview Studio</div><h1 className="mt-2">{settings ? 'Connect Django' : mode === 'login' ? 'Sign in' : 'Create account'}</h1>
     <p className="muted mb-4">Your questions, plans and practice records come from Django.</p>
+    <a className="link" href="https://ludmilpaulo.github.io/senior-interview-studio/privacy.html">Privacy policy</a>
     {error && <p role="alert" className="empty mb-3">{error}</p>}
     {settings ? <form onSubmit={configure}><label className="field">Django API URL<input type="url" required value={endpoint} onChange={e => setEndpointValue(e.target.value)} placeholder="https://your-api.example/api"/></label>
       <button className="btn-primary" type="submit">Connect API</button>
@@ -88,7 +89,7 @@ function Login({ signIn, initialError }: { signIn: (m: 'login' | 'register', u: 
   </section></main>;
 }
 function Workspace({ auth, initial, signOut }: { auth: Auth; initial: StudioState; signOut: () => void }) {
-  const [view, setView] = useState<View>('overview');
+  const [view, setView] = useState<View>(() => new URLSearchParams(window.location.search).has('delete') ? 'plan' : 'overview');
   const [state, setState] = useState<StudioState>(initial);
   const [selected, setSelected] = useState<Question | null>(null);
   const [filterTech, setFilterTech] = useState('All technologies');
@@ -138,11 +139,26 @@ function Workspace({ auth, initial, signOut }: { auth: Auth; initial: StudioStat
         {view === 'coding' && <Coding save={saveAttempt} busy={busy} attempts={state.attempts}/>}
         {view === 'sessions' && <Sessions selected={selected} state={state} save={saveSession} busy={busy}/>}
         {view === 'review' && <Review state={state} reviewTech={reviewTech} practice={practice}/>}
-        {view === 'plan' && <RolePlan plan={state.plan} save={savePlan} busy={busy}/>}
+        {view === 'plan' && <>
+          <RolePlan plan={state.plan} save={savePlan} busy={busy}/>
+          <DeleteAccount busy={busy} remove={password => run(async () => { await remote.deleteAccount(auth.token, password); signOut(); })}/>
+        </>}
       </div>
     </main>
     {notice && <div className="toast" role="status">{notice}</div>}
   </div>;
+}
+function DeleteAccount({ busy, remove }: { busy: boolean; remove: (password: string) => void }) {
+  const [password, setPassword] = useState('');
+  const [confirmed, setConfirmed] = useState(false);
+  return <section className="card mt-4"><h2>Delete account</h2>
+    <p className="muted mb-3">Permanently delete your account, plans and practice records.</p>
+    <form onSubmit={e => { e.preventDefault(); if (confirmed && password) remove(password); }}>
+      <label className="field">Current password<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)}/></label>
+      <label className="field"><span><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)}/> I understand this cannot be undone</span></label>
+      <button type="submit" className="btn" disabled={busy || !confirmed || !password}>Delete permanently</button>
+    </form>
+  </section>;
 }
 function Overview({ state, go, practice, reviewTech }: { state: StudioState; go: (v: View) => void; practice: (q: Question) => void; reviewTech: (t: string) => void }) {
   const next = recommended(state);

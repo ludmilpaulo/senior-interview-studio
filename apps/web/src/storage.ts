@@ -23,6 +23,7 @@ export function saveEndpoint(value: string) {
 export const apiBase = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api' : (configuredEndpoint() || 'https://kudya.pythonanywhere.com/api'));
 export const remote = {
   authenticate: (mode: 'login' | 'register', username: string, password: string) => api<Auth>(apiBase, 'auth/' + mode + '/', 'POST', { username, password }),
+  deleteAccount: (token: string, password: string) => api<{ status: string }>(apiBase, 'auth/delete/', 'POST', { password }, token),
   plan: (token: string, plan: Plan) => api<Plan>(apiBase, 'plan/', 'PUT', plan, token),
   session: (token: string, session: SessionInput) => api<Session>(apiBase, 'sessions/', 'POST', session, token),
   attempt: (token: string, attempt: AttemptInput) => api<Attempt>(apiBase, 'attempts/', 'POST', attempt, token),
