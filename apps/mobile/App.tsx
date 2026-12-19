@@ -176,8 +176,8 @@ function Workspace({ auth, initial, signOut }: { auth: Auth; initial: StudioStat
   const filtered = questions.filter(q => (tech === 'All' || q.tech === tech) && (difficulty === 'All' || q.difficulty === difficulty) && (stage === 'All' || q.stage === stage) && q.title.toLowerCase().includes(search.toLowerCase()));
   const next = recommended(state);
   return <SafeAreaView style={styles.root}><KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-    <View style={styles.header}><View><Text style={styles.brand}>Interview Studio</Text><Text style={styles.muted}>Senior workspace</Text></View>
-      <Pressable accessibilityRole="button" onPress={signOut} style={styles.chip}><Text style={styles.chipText}>{auth.username} · Sign out</Text></Pressable>
+    <View style={styles.header}><View style={styles.brandRow}><View style={styles.brandMark}><Text style={styles.brandMarkText}>{'</>'}</Text></View><View><Text style={styles.brand}>Interview Studio</Text><Text style={styles.headerSub}>Senior practice workspace</Text></View></View>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Sign out ${auth.username}`} onPress={signOut} style={styles.profileButton}><View style={styles.avatar}><Text style={styles.avatarText}>{auth.username.slice(0, 1).toUpperCase()}</Text></View></Pressable>
     </View>
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.navScroll} contentContainerStyle={styles.nav}>
       {pages.map(p => <Pressable key={p} accessibilityRole="button" onPress={() => setPage(p)} style={[styles.navItem, p === page && styles.navOn]}><Text style={[styles.navText, p === page && styles.chipTextOn]}>{p}</Text></Pressable>)}
@@ -185,15 +185,15 @@ function Workspace({ auth, initial, signOut }: { auth: Auth; initial: StudioStat
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
       {!!message && <Text accessibilityRole="alert" style={styles.message}>{message}</Text>}
       {page === 'Overview' && <>
-        <Title title="Practice dashboard" sub="Build confidence for senior engineering interviews."/>
-        <View style={styles.hero}><Text style={styles.heroLabel}>RECOMMENDED PRACTICE</Text><Text style={styles.heroTitle}>{next.title}</Text>
-          <Text style={styles.heroSub}>{next.tech} · {next.difficulty}</Text><Action title="Practice question" onPress={() => practice(next)}/></View>
-        <Card><Text style={styles.cardTitle}>Your progress</Text><Text style={styles.muted}>{state.sessions.length} sessions · {state.attempts.length} coding attempts</Text>
-          <Text style={styles.label}>Technology readiness</Text>
+        <Title title="Your next strong interview starts here." sub="A focused plan for senior software engineering roles."/>
+        <View style={styles.hero}><View style={styles.heroOrb}/><View style={styles.heroBadge}><Text style={styles.heroBadgeText}>✦  TODAY'S RECOMMENDATION</Text></View><Text style={styles.heroTitle}>{next.title}</Text>
+          <Text style={styles.heroSub}>{next.tech}  ·  {next.difficulty}  ·  {next.stage}</Text><Action title="Start practice  →" onPress={() => practice(next)}/></View>
+        <View style={styles.miniStats}><View style={styles.miniStat}><Text style={styles.miniStatValue}>{state.sessions.length}</Text><Text style={styles.miniStatLabel}>Mock sessions</Text></View><View style={styles.statDivider}/><View style={styles.miniStat}><Text style={styles.miniStatValue}>{state.attempts.length}</Text><Text style={styles.miniStatLabel}>Coding attempts</Text></View></View>
+        <Card><View style={styles.sectionHeading}><View><Text style={styles.cardTitle}>Technology readiness</Text><Text style={styles.muted}>Confidence across your focus areas</Text></View><Text style={styles.sectionIcon}>↗</Text></View>
           {technologies.map(t => <View key={t} style={styles.topic}><View style={styles.row}><Text style={styles.topicName}>{t}</Text><Text style={styles.muted}>{readiness(state,t)}%</Text></View>
             <View style={styles.track}><View style={[styles.fill, { width: (readiness(state,t) + '%') as `${number}%` }]}/></View></View>)}
         </Card>
-        <Card><Text style={styles.cardTitle}>Review priorities</Text>{weak.map(t => <Action key={t} secondary title={t + ' · Review'} onPress={() => { setTech(t); setPage('Questions'); }}/>)}</Card>
+        <Card><View style={styles.sectionHeading}><View><Text style={styles.cardTitle}>Focus next</Text><Text style={styles.muted}>Quick review for your growth areas</Text></View><Text style={styles.sectionIcon}>◎</Text></View>{weak.map(t => <Action key={t} secondary title={t + '  ·  Review topic'} onPress={() => { setTech(t); setPage('Questions'); }}/>)}</Card>
       </>}
       {page === 'Questions' && <>
         <Title title="Question bank" sub="Filter prompts and reveal guided talking points."/>
@@ -286,32 +286,37 @@ function SessionScreen({ selected, state, save, busy }: { selected: Question | n
   </>;
 }
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#f4f6fa' },
-  header: { backgroundColor: '#14233a', padding: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  brand: { color: '#fff', fontSize: 20, fontWeight: '700' },
-  navScroll: { flexGrow: 0, backgroundColor: '#243650' }, nav: { paddingHorizontal: 10, paddingVertical: 8, gap: 6 },
-  navItem: { paddingVertical: 9, paddingHorizontal: 12, borderRadius: 10 }, navOn: { backgroundColor: '#4264db' },
-  navText: { color: '#c6d2e3', fontWeight: '600' }, chipTextOn: { color: '#fff' },
-  content: { padding: 16, gap: 12, paddingBottom: 40 }, heading: { gap: 3, marginBottom: 4 },
-  title: { fontSize: 27, color: '#17263b', fontWeight: '700' }, muted: { color: '#718096', fontSize: 13 },
-  card: { backgroundColor: '#fff', borderRadius: 16, borderWidth: 1, borderColor: '#e0e6ef', padding: 16, gap: 8 },
-  cardTitle: { fontSize: 17, fontWeight: '700', color: '#17263b' }, tag: { color: '#4264db', fontSize: 12, fontWeight: '700' },
-  hero: { backgroundColor: '#263e82', borderRadius: 16, padding: 18, gap: 9 },
-  heroLabel: { color: '#c4d1ff', fontSize: 11, fontWeight: '700', letterSpacing: 1 },
-  heroTitle: { color: '#fff', fontSize: 20, fontWeight: '700' }, heroSub: { color: '#d4dfff' },
-  action: { backgroundColor: '#4264db', padding: 11, borderRadius: 10, alignItems: 'center', marginTop: 3 },
-  actionText: { color: '#fff', fontWeight: '700' }, secondary: { backgroundColor: '#eef2fa' }, secondaryText: { color: '#344b75' },
-  field: { gap: 6, marginVertical: 4 }, label: { fontSize: 13, fontWeight: '700', color: '#53657b' },
-  input: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#d7dfea', borderRadius: 9, padding: 10, color: '#17263b' },
-  multiline: { minHeight: 85, textAlignVertical: 'top' }, chips: { gap: 6, paddingVertical: 3 },
-  chip: { paddingHorizontal: 10, paddingVertical: 7, borderRadius: 9, backgroundColor: '#eaf0fa' },
-  chipOn: { backgroundColor: '#4264db' }, chipText: { color: '#344b75', fontSize: 12, fontWeight: '600' },
-  topic: { gap: 5, marginVertical: 3 }, row: { flexDirection: 'row', justifyContent: 'space-between' },
-  topicName: { fontSize: 14, fontWeight: '700', color: '#27374d' },
-  track: { height: 7, backgroundColor: '#edf1f7', borderRadius: 8, overflow: 'hidden' },
-  fill: { height: 7, backgroundColor: '#526fe0', borderRadius: 8 },
-  paragraph: { color: '#52637b', fontSize: 14, lineHeight: 21 }, timer: { fontSize: 30, fontWeight: '700', color: '#17263b' },
-  explain: { borderTopWidth: 1, borderColor: '#e6eaf0', paddingTop: 9, gap: 5 },
-  code: { backgroundColor: '#17263b', color: '#e6efff', fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', padding: 9, borderRadius: 7 },
-  message: { backgroundColor: '#e4ebff', color: '#27448d', padding: 10, borderRadius: 8 },
+  root: { flex: 1, backgroundColor: '#f5f7fb' },
+  header: { backgroundColor: '#fff', paddingHorizontal: 18, paddingVertical: 13, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: 1, borderColor: '#e9edf4' },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 }, brandMark: { width: 40, height: 40, borderRadius: 13, backgroundColor: '#183d3a', alignItems: 'center', justifyContent: 'center' }, brandMarkText: { color: '#a5f3d0', fontSize: 17, fontWeight: '800' },
+  brand: { color: '#172b2a', fontSize: 16, fontWeight: '800', letterSpacing: -.3 }, headerSub: { color: '#84918f', fontSize: 11, marginTop: 2 },
+  profileButton: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center' }, avatar: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#e8f2ee', alignItems: 'center', justifyContent: 'center' }, avatarText: { color: '#176353', fontWeight: '800' },
+  navScroll: { flexGrow: 0, backgroundColor: '#fff', borderBottomWidth: 1, borderColor: '#e9edf4' }, nav: { paddingHorizontal: 14, paddingVertical: 10, gap: 7 },
+  navItem: { minHeight: 40, justifyContent: 'center', paddingVertical: 9, paddingHorizontal: 14, borderRadius: 12 }, navOn: { backgroundColor: '#e8f4ef' },
+  navText: { color: '#697874', fontWeight: '700', fontSize: 12 }, chipTextOn: { color: '#146151' },
+  content: { padding: 18, gap: 14, paddingBottom: 48 }, heading: { gap: 6, marginBottom: 2 },
+  title: { fontSize: 27, lineHeight: 33, color: '#172b2a', fontWeight: '800', letterSpacing: -.7 }, muted: { color: '#7a8985', fontSize: 13, lineHeight: 19 },
+  card: { backgroundColor: '#fff', borderRadius: 20, borderWidth: 1, borderColor: '#e7ece9', padding: 18, gap: 10, shadowColor: '#183d3a', shadowOpacity: .045, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
+  cardTitle: { fontSize: 17, fontWeight: '800', color: '#1c302e', letterSpacing: -.25 }, tag: { color: '#16725e', fontSize: 12, fontWeight: '800', letterSpacing: .2 },
+  hero: { backgroundColor: '#123d38', borderRadius: 23, padding: 21, gap: 11, overflow: 'hidden' }, heroOrb: { position: 'absolute', width: 180, height: 180, right: -70, top: -75, borderRadius: 90, borderWidth: 1, borderColor: '#ffffff22', backgroundColor: '#ffffff08' },
+  heroBadge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 7, borderRadius: 20, backgroundColor: '#ffffff18' }, heroBadgeText: { color: '#b8ead8', fontSize: 10, fontWeight: '800', letterSpacing: .8 },
+  heroLabel: { color: '#b8ead8', fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  heroTitle: { color: '#fff', fontSize: 21, lineHeight: 28, fontWeight: '800', maxWidth: 340 }, heroSub: { color: '#c4d9d3', fontSize: 13 },
+  action: { minHeight: 48, backgroundColor: '#16725e', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  actionText: { color: '#fff', fontWeight: '800', fontSize: 14 }, secondary: { backgroundColor: '#eef5f1' }, secondaryText: { color: '#286052' },
+  field: { gap: 7, marginVertical: 5 }, label: { fontSize: 12, fontWeight: '800', color: '#52645f', letterSpacing: .15 },
+  input: { minHeight: 48, backgroundColor: '#fbfcfb', borderWidth: 1, borderColor: '#dce5e1', borderRadius: 13, paddingHorizontal: 13, paddingVertical: 11, color: '#1c302e', fontSize: 15 },
+  multiline: { minHeight: 105, textAlignVertical: 'top' }, chips: { gap: 8, paddingVertical: 4 },
+  chip: { minHeight: 38, justifyContent: 'center', paddingHorizontal: 13, paddingVertical: 8, borderRadius: 12, backgroundColor: '#f0f3f2' },
+  chipOn: { backgroundColor: '#176c59' }, chipText: { color: '#5d6d68', fontSize: 12, fontWeight: '700' },
+  topic: { gap: 7, marginVertical: 5 }, row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  topicName: { fontSize: 14, fontWeight: '700', color: '#2a3d39' },
+  track: { height: 8, backgroundColor: '#edf2ef', borderRadius: 8, overflow: 'hidden' },
+  fill: { height: 8, backgroundColor: '#28a47f', borderRadius: 8 },
+  paragraph: { color: '#5c6f69', fontSize: 14, lineHeight: 22 }, timer: { fontSize: 32, fontWeight: '800', color: '#183d3a', fontVariant: ['tabular-nums'] },
+  explain: { borderTopWidth: 1, borderColor: '#e8eeeb', paddingTop: 11, gap: 7 },
+  code: { backgroundColor: '#172b2a', color: '#e6f4ee', fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace', padding: 11, borderRadius: 10 },
+  message: { backgroundColor: '#e6f2ed', color: '#176151', padding: 12, borderRadius: 12 },
+  miniStats: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', backgroundColor: '#fff', borderColor: '#e7ece9', borderWidth: 1, borderRadius: 18, paddingVertical: 13 }, miniStat: { alignItems: 'center', gap: 2 }, miniStatValue: { color: '#183d3a', fontSize: 19, fontWeight: '800' }, miniStatLabel: { color: '#84918c', fontSize: 11, fontWeight: '600' }, statDivider: { width: 1, height: 28, backgroundColor: '#e7ece9' },
+  sectionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }, sectionIcon: { color: '#14715c', fontSize: 21, fontWeight: '700' },
 });
