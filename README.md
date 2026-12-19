@@ -13,7 +13,7 @@ A practical, browser-based interview practice workspace for senior software engi
 
 ## Practice workflow
 
-- Browse and filter interview questions by technology, difficulty, and interview stage.
+- Browse and filter questions by technology, difficulty, and interview stage.
 - Work through a timed TypeScript challenge with an annotated example solution.
 - Record answer notes, confidence ratings, and feedback for the next attempt.
 - Review weaker topics and adjust your target role and technology emphasis.
@@ -21,20 +21,18 @@ A practical, browser-based interview practice workspace for senior software engi
 
 ## Run locally
 
-The app is a single static HTML file with no build dependencies.
+This is a static HTML file with no build dependencies.
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000 in a browser.
-
-Practice records are saved in the browser's local storage on the current device. Use **Export data** to save a JSON copy before changing browsers or clearing site data.
+Open http://localhost:8000 in a browser. Practice records are stored in local storage on the current device. Use **Export data** to save a JSON copy.
 
 ## GitHub Pages
 
-This repository contains a static `index.html` and can be served with GitHub Pages. In repository settings, choose **Pages**, set the deployment source to the `main` branch and root folder, then save.
+GitHub Pages is configured to publish the `main` branch from the repository root. The first deployment may take a little time after publishing.
 
-## Live Site
+## ChatGPT Site
 
-The hosted ChatGPT Site is available at https://senior-interview-studio.cloudlesswaterlily.chatgpt.site. Access to that hosted version requires signing in to ChatGPT.
+The original hosted Site is at https://senior-interview-studio.cloudlesswaterlily.chatgpt.site. It remains private and requires ChatGPT sign-in.
